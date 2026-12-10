@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENICE Store — Thiết Bị Phòng Tắm Cao Cấp</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <meta name="description" content="ENICE chuyên cung cấp thiết bị phòng tắm, vệ sinh, bồn tắm cao cấp. Sản phẩm chất lượng, thiết kế hiện đại, giá tốt và bảo hành chính hãng.">
+  <meta name="theme-color" content="#f5f5f7">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./products.js"></script>
+  <style>
+    :root{--bg:#f8fafc;--card:#ffffff;--tx:#0f172a;--mut:#64748b;--blue:#329dd2;--red:#eb2f33;--bd:#e2e8f0}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Comic Sans MS','Comic Sans',cursive,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+    .glass-nav{background:rgba(248,250,252,.88);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(50,157,210,.15)}
+    .no-sb::-webkit-scrollbar{display:none}.no-sb{-ms-overflow-style:none;scrollbar-width:none}
+    .ap-card{background:var(--card);border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,.05);transition:transform .28s cubic-bezier(.25,.1,.25,1),box-shadow .28s cubic-bezier(.25,.1,.25,1)}
+    .ap-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.1)}
+    .shelf{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 18px}
+    .shelf-marquee{overflow:hidden;padding:8px 0 18px}
+    .shelf-track{display:flex;gap:16px;width:max-content;animation:shelfSpin var(--spin-dur,32s) linear infinite}
+    .shelf-marquee:hover .shelf-track,.shelf-marquee:active .shelf-track{animation-play-state:paused}
+    @keyframes shelfSpin{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .shelf-card{flex:0 0 74vw;max-width:300px;scroll-snap-align:start;border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;min-height:290px;position:relative;overflow:hidden;cursor:pointer;transition:transform .28s ease,box-shadow .28s ease;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+    .shelf-card:hover{transform:scale(1.015);box-shadow:0 14px 32px rgba(0,0,0,.12)}
+    @media(min-width:640px){.shelf{gap:18px}.shelf-card{flex:0 0 280px;max-width:none;min-height:350px;padding:22px}}
+    @media(min-width:768px){.shelf-card{flex:0 0 320px;min-height:390px}}
+    .cat-pill{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:12px;border:2px solid transparent;cursor:pointer;transition:all .2s;text-align:center}
+    @media(min-width:640px){.cat-pill{padding:10px 6px;gap:8px}}
+    .cat-pill:hover{background:rgba(0,0,0,.04);transform:translateY(-2px)}
+    .cat-pill.active{background:#fff;border-color:#329dd2;box-shadow:0 4px 14px rgba(50,157,210,.22)}
+    .cat-pill.active span{color:#329dd2;font-weight:700}
+    .cat-pill img{width:56px;height:42px;object-fit:contain;border-radius:8px}
+    .pr-modal{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.48);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:14px;opacity:0;transition:opacity .22s cubic-bezier(.22,1,.36,1)}
+    .pr-modal.open{display:flex;opacity:1}
+    .pr-box{background:#fff;border-radius:20px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.25);transform:translate3d(0,12px,0) scale(.97);transition:transform .26s cubic-bezier(.22,1,.36,1)}
+    .pr-modal.open .pr-box{transform:translate3d(0,0,0) scale(1)}
+    .reveal{opacity:0;transform:translate3d(0,18px,0) scale(.985);will-change:transform,opacity;transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .42s ease}
+    .reveal.in{opacity:1;transform:translate3d(0,0,0) scale(1)}
+    @media(prefers-reduced-motion:reduce){.reveal,.pr-modal,.pr-box,.shelf-track{transition:none!important;animation:none!important;opacity:1!important;transform:none!important}}
+    .pr-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.06);font-size:22px;line-height:1;cursor:pointer;z-index:2}
+    .pr-x:hover{background:rgba(0,0,0,.12)}
+    .pr-mimg{display:none;width:100%;max-height:260px;object-fit:cover}
+    #promoList.pr-grid{display:grid;grid-template-columns:repeat(var(--pr-mcols,2),minmax(0,1fr));gap:10px;background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.06);border-radius:18px;padding:12px}
+    #promoList.pr-grid .pr-item{border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+    #promoList.pr-grid .pr-item:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
+    #promoList.pr-grid.pr-sm{gap:8px;padding:10px}#promoList.pr-grid.pr-sm .pr-item{padding:10px}
+    #promoList.pr-grid.pr-xs{gap:6px;padding:8px}#promoList.pr-grid.pr-xs .pr-item{padding:8px}#promoList.pr-grid.pr-xs .pr-sum{display:none}
+    #promoList.pr-grid.pr-xxs{gap:5px;padding:6px}#promoList.pr-grid.pr-xxs .pr-item{padding:6px}#promoList.pr-grid.pr-xxs .pr-sum{display:none}
+    @media(min-width:640px){#promoList.pr-grid{grid-template-columns:repeat(var(--pr-cols,4),minmax(0,1fr));gap:12px;padding:14px}}
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="flex items-center gap-2.5 shrink-0">
+        <img src="key/logo_new_test.png" alt="ENICE" class="h-8 w-auto object-contain" onerror="this.style.display='none'">
+        <span class="font-bold text-lg tracking-tight text-[#1d1d1f]">ENICE</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[#1d1d1f]/80">
+        <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="hover:text-[#1d1d1f] transition">Trang chủ</a>
+        <a href="#catalog" class="hover:text-[#1d1d1f] transition">Sản phẩm</a>
+        <a href="#promos" id="promoNavLink" class="hover:text-[#1d1d1f] transition">Khuyến mãi</a>
+        <a href="#footer" id="contactNavLink" class="hover:text-[#1d1d1f] transition">Liên hệ</a>
+      </nav>
+      <div class="flex items-center gap-2.5">
+        <div class="relative">
+          <input id="searchInput" type="search" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm"
+            class="w-36 sm:w-56 bg-white/90 border border-black/10 rounded-full px-3.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#0071e3] transition" />
+        </div>
+        <button type="button" id="hdrQuoteBtn" class="bg-[#329dd2] text-white text-xs font-medium px-3.5 py-1.5 rounded-full hover:bg-[#2789ba] transition shrink-0">Báo giá</button>
+      </div>
+    </div>
+    <nav class="flex md:hidden items-center justify-around border-t border-black/5 px-2 py-2 text-xs font-medium text-[#1d1d1f]/85">
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="px-2 py-1 hover:text-[#1d1d1f]">Trang chủ</a>
+      <a href="#catalog" class="px-2 py-1 hover:text-[#1d1d1f]">Sản phẩm</a>
+      <a href="#promos" id="promoNavLinkMob" class="px-2 py-1 hover:text-[#1d1d1f]">Khuyến mãi</a>
+      <a href="#footer" id="contactNavLinkMob" class="px-2 py-1 hover:text-[#1d1d1f]">Liên hệ</a>
+    </nav>
+  </header>
+
+  <!-- HERO COVER BANNER -->
+  <section class="relative w-full overflow-hidden bg-[#f8fafc]">
+    <img src="enice_nen.jpg" alt="ENICE - Thiết Bị Phòng Tắm Cao Cấp" class="w-full h-auto max-h-[75vh] object-contain mx-auto block">
+    <a href="#catalog" aria-label="Xem sản phẩm" class="absolute inset-0"></a>
+  </section>
+
+  <!-- STORE HERO HEADER (Apple Store Style) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-[#1d1d1f] leading-tight">
+          Cửa Hàng <span class="text-[#6e6e73]">ENICE.</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-[#6e6e73] mt-2 font-medium">Thiết bị phòng tắm cao cấp. Tinh tế cho mọi không gian.</p>
+      </div>
+      <div class="flex items-center gap-3 bg-white rounded-2xl px-4 py-3 shadow-sm border border-[#329dd2]/20 self-start md:self-auto">
+        <div class="w-10 h-10 rounded-full bg-[#e6f4fb] text-[#329dd2] flex items-center justify-center font-bold text-sm shrink-0">TV</div>
+        <div class="text-xs leading-snug">
+          <div class="font-semibold text-[#0f172a]">Cần tư vấn chọn thiết bị?</div>
+          <button type="button" id="heroQuoteBtn" class="text-[#329dd2] hover:underline font-medium">Kết nối với Chuyên gia ENICE ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY FRAME -->
+    <div id="catStrip" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2 bg-white/80 border border-black/5 rounded-2xl p-3 sm:p-4 mt-6 shadow-sm"></div>
+  </section>
+
+  <!-- FEATURED SHELF: SẢN PHẨM MỚI NHẤT / NỔI BẬT -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f] mb-4">
+      Sản phẩm nổi bật. <span class="text-[#6e6e73]">Đủ lựa chọn tuyệt diệu, đủ kích thước.</span>
+    </h2>
+    <div id="featuredShelf" class="shelf-marquee"></div>
+  </section>
+
+  <!-- PROMOTIONS SHELF (Hiển thị khi có bài ưu đãi) -->
+  <section id="promos" class="max-w-7xl mx-auto px-4 sm:px-6 py-4" hidden>
+    <div class="flex items-baseline justify-between mb-3">
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f]">
+        Ưu đãi &amp; Khuyến mãi. <span class="text-[#6e6e73]" id="prCountText"></span>
+      </h2>
+    </div>
+    <div id="promoList" class="pr-grid"></div>
+  </section>
+
+  <!-- MAIN CATALOG -->
+  <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1d1d1f]">
+          Tất cả sản phẩm. <span class="text-[#6e6e73] text-lg font-medium" id="resultCount"></span>
+        </h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="catSelect" aria-label="Danh mục" class="bg-white border border-black/10 rounded-full px-4 py-2 text-xs font-medium text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#0071e3]">
+          <option value="">Tất cả danh mục</option>
+        </select>
+        <select id="sortSelect" aria-label="Sắp xếp" class="bg-white border border-black/10 rounded-full px-4 py-2 text-xs font-medium text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#0071e3]">
+          <option value="default">Mặc định</option>
+          <option value="price-asc">Giá: Thấp → Cao</option>
+          <option value="price-desc">Giá: Cao → Thấp</option>
+          <option value="sale">Đang giảm giá</option>
+        </select>
+        <button type="button" id="resetFilterBtn" class="text-xs font-medium text-[#0071e3] hover:underline px-2 py-1">Đặt lại</button>
+      </div>
+    </div>
+
+    <div id="productList" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+
+    <!-- PAGINATION + ITEMS PER PAGE -->
+    <div id="pagination" class="flex flex-wrap justify-center items-center gap-2 pt-10 pb-4"></div>
+  </section>
+
+  <!-- WHY ENICE (Apple Store Service Cards) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <h2 class="text-2xl font-bold tracking-tight text-[#1d1d1f] mb-5">
+      Trải nghiệm mua sắm tại ENICE. <span class="text-[#6e6e73]">An tâm tuyệt đối.</span>
+    </h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="ap-card p-6">
+        <div class="text-2xl mb-2">🛡️</div>
+        <h3 class="font-bold text-base text-[#1d1d1f]">Bảo hành chính hãng đến 5 năm</h3>
+        <p class="text-xs text-[#6e6e73] mt-1.5 leading-relaxed">Men sứ bảo hành đến 10 năm, thân vỏ bồn tắm Acrylic 5 năm, hỗ trợ kỹ thuật tận nơi.</p>
+      </div>
+      <div class="ap-card p-6">
+        <div class="text-2xl mb-2">🚚</div>
+        <h3 class="font-bold text-base text-[#1d1d1f]">Giao hàng &amp; Lắp đặt toàn quốc</h3>
+        <p class="text-xs text-[#6e6e73] mt-1.5 leading-relaxed">Miễn phí vận chuyển nội thành Hà Nội &amp; TP.HCM cho đơn từ 30 triệu đồng.</p>
+      </div>
+      <div class="ap-card p-6">
+        <div class="text-2xl mb-2">💬</div>
+        <h3 class="font-bold text-base text-[#1d1d1f]">Tư vấn báo giá nhanh qua Zalo</h3>
+        <p class="text-xs text-[#6e6e73] mt-1.5 leading-relaxed">Đội ngũ chuyên viên hỗ trợ chọn kích thước, bản vẽ kỹ thuật và báo giá tốt nhất.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE REQUEST CTA -->
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+    <div class="ap-card p-8 text-center">
+      <h2 class="text-2xl font-bold text-[#1d1d1f]">Đăng ký nhận ưu đãi &amp; Yêu cầu báo giá</h2>
+      <p class="text-sm text-[#6e6e73] mt-2 mb-5">Nhận bảng giá chi tiết, chiết khấu công trình và tư vấn trực tiếp qua Zalo.</p>
+      <button type="button" id="openQuoteBtn" class="bg-[#329dd2] text-white font-semibold px-7 py-3 rounded-full hover:bg-[#2789ba] transition text-sm shadow-sm">Yêu cầu báo giá</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="footer" class="mt-10 bg-gradient-to-r from-gray-800 via-gray-900 to-black text-gray-300 pt-12 pb-10 border-t border-gray-700 w-full">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8">
+      <div>
+        <h2 class="text-2xl font-bold text-white mb-3">EniceStore</h2>
+        <p class="text-gray-400 text-xs leading-6">Chuyên cung cấp thiết bị vệ sinh, bồn tắm cao cấp, đảm bảo chất lượng – giá tốt – bảo hành chính hãng.</p>
+        <div class="flex items-center gap-2.5 mt-4">
+          <a href="https://www.facebook.com/enice.vn" target="_blank" rel="noopener" aria-label="Facebook" class="w-9 h-9 flex items-center justify-center rounded-full bg-gray-700 hover:bg-[#0071e3] transition"><img src="https://img.icons8.com/ios-filled/50/ffffff/facebook-new.png" alt="" class="w-4 h-4"></a>
+          <a href="#" onclick="return false" aria-label="X" class="w-9 h-9 flex items-center justify-center rounded-full bg-gray-700 hover:bg-[#0071e3] transition"><img src="https://img.icons8.com/ios-filled/50/ffffff/x.png" alt="" class="w-4 h-4"></a>
+          <a href="#" onclick="return false" aria-label="Instagram" class="w-9 h-9 flex items-center justify-center rounded-full bg-gray-700 hover:bg-[#0071e3] transition"><img src="https://img.icons8.com/ios-filled/50/ffffff/instagram-new.png" alt="" class="w-4 h-4"></a>
+          <a href="#" onclick="return false" aria-label="YouTube" class="w-9 h-9 flex items-center justify-center rounded-full bg-gray-700 hover:bg-[#0071e3] transition"><img src="https://img.icons8.com/ios-filled/50/ffffff/youtube-play.png" alt="" class="w-4 h-4"></a>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-white text-sm font-semibold mb-3">Giới thiệu</h3>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li><a href="#" data-info="about" class="hover:text-white transition">Về chúng tôi</a></li>
+          <li><a href="#" data-info="career" class="hover:text-white transition">Tuyển dụng</a></li>
+          <li><a href="#" data-info="stores" class="hover:text-white transition">Hệ thống cửa hàng</a></li>
+          <li><a href="#" id="ftContactLink" class="hover:text-white transition">Liên hệ hỗ trợ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-white text-sm font-semibold mb-3">Sản phẩm</h3>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li><a href="#catalog" data-ft-search="Bồn tắm" class="hover:text-white transition">Bồn tắm</a></li>
+          <li><a href="#catalog" data-ft-cat="lavabo" class="hover:text-white transition">Lavabo</a></li>
+          <li><a href="#catalog" data-ft-cat="Sen Vòi" class="hover:text-white transition">Vòi sen</a></li>
+          <li><a href="#catalog" data-ft-cat="Bồn cầu" class="hover:text-white transition">Bồn cầu</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-white text-sm font-semibold mb-3">Hỗ trợ</h3>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li><a href="#" data-info="warranty" class="hover:text-white transition">Bảo hành</a></li>
+          <li><a href="#" data-info="install" class="hover:text-white transition">Hướng dẫn lắp đặt</a></li>
+          <li><a href="#" data-info="return" class="hover:text-white transition">Chính sách đổi trả</a></li>
+          <li><a href="#" data-info="tech" class="hover:text-white transition">Hỗ trợ kỹ thuật</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-white text-sm font-semibold mb-3">Chính sách</h3>
+        <ul class="space-y-2 text-xs text-gray-400">
+          <li><a href="#" data-info="privacy" class="hover:text-white transition">Chính sách bảo mật</a></li>
+          <li><a href="#" data-info="terms" class="hover:text-white transition">Điều khoản sử dụng</a></li>
+          <li><a href="#" data-info="payment" class="hover:text-white transition">Chính sách thanh toán</a></li>
+          <li><a href="#" data-info="shipping" class="hover:text-white transition">Giao hàng &amp; vận chuyển</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 mt-8 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+      <div>© 2025 ENICE Store. Hotline / Zalo: <a href="tel:0813455213" class="text-white hover:underline">081 345 5213</a></div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <img src="https://i.pinimg.com/originals/0b/08/7c/0b087c9ad51a5c0a3afd57a05ebe4bee.png" alt="Visa" class="h-7 w-auto object-contain rounded bg-white px-1.5 py-0.5">
+        <img src="https://th.bing.com/th/id/R.7b50c08ebeb8a7bd2d1891e4a54159b7?rik=oCBzGe%2batpzfHQ&pid=ImgRaw&r=0" alt="Mastercard" class="h-7 w-auto object-contain rounded bg-white px-1.5 py-0.5">
+        <img src="https://w7.pngwing.com/pngs/387/362/png-transparent-logo-paypal-logos-and-brands-icon.png" alt="PayPal" class="h-7 w-auto object-contain rounded bg-white px-1.5 py-0.5">
+        <img src="https://th.bing.com/th/id/OIP.-DhgkiQDEdoru7CJdZrwEAHaHa?r=0&o=7rm=3&rs=1&pid=ImgDetMain&o=7&rm=3" alt="MoMo" class="h-7 w-auto object-contain rounded bg-white px-1.5 py-0.5">
+        <img src="https://cardtot.com/wp-content/uploads/2020/01/zalopay-1024x1024.png" alt="ZaloPay" class="h-7 w-auto object-contain rounded bg-white px-1.5 py-0.5">
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRODUCT DETAIL MODAL (Large Gallery Layout) -->
+  <div id="productModal" class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+    <div class="pr-box p-5 sm:p-8" style="max-width:960px">
+      <button type="button" id="pdClose" class="pr-x" aria-label="Đóng">&times;</button>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <!-- Gallery Left -->
+        <div class="md:col-span-7 flex flex-col-reverse sm:flex-row gap-3">
+          <div id="pdThumbs" class="flex sm:flex-col gap-2 overflow-auto sm:w-20 shrink-0"></div>
+          <div class="relative flex-1 bg-[#f5f5f7] rounded-2xl flex items-center justify-center p-4 min-h-[280px] sm:min-h-[400px] overflow-hidden">
+            <button type="button" id="pdPrevImg" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center text-lg font-bold text-[#1d1d1f] hover:bg-white" aria-label="Ảnh trước">‹</button>
+            <img id="pdImg" src="" alt="" class="max-h-[360px] w-full object-contain">
+            <button type="button" id="pdNextImg" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow flex items-center justify-center text-lg font-bold text-[#1d1d1f] hover:bg-white" aria-label="Ảnh sau">›</button>
+          </div>
+        </div>
+        <!-- Info Right -->
+        <div class="md:col-span-5">
+          <div id="pdBrand" class="text-xs text-[#6e6e73] font-medium"></div>
+          <h3 id="pdTitle" class="text-2xl font-bold text-[#1d1d1f] mt-1 leading-snug"></h3>
+          <div id="pdPrice" class="text-2xl font-bold text-[#dc2626] mt-2"></div>
+          <div class="mt-4 border-t border-black/10 divide-y divide-black/10 text-xs">
+            <div class="py-2.5 flex justify-between gap-3"><span class="text-[#6e6e73]">Thương hiệu</span><span class="font-semibold text-[#1d1d1f]">ENICE</span></div>
+            <div id="pdSkuRow" class="py-2.5 flex justify-between gap-3"><span class="text-[#6e6e73]">Mã sản phẩm</span><span id="pdSku" class="font-semibold text-[#1d1d1f]"></span></div>
+            <div id="pdSizeRow" class="py-2.5 flex justify-between gap-3"><span class="text-[#6e6e73] shrink-0">Kích thước</span><span id="pdSizes" class="font-medium text-[#1d1d1f] text-right"></span></div>
+            <div id="pdColorRow" class="py-2.5 flex justify-between gap-3"><span class="text-[#6e6e73]">Màu sắc</span><span id="pdColor" class="font-medium text-[#1d1d1f]"></span></div>
+            <div class="py-2.5 flex justify-between gap-3"><span class="text-[#6e6e73]">Bảo hành</span><span class="font-medium text-[#1d1d1f]">Chính hãng ENICE</span></div>
+          </div>
+          <p id="pdDesc" class="text-xs text-[#4b5563] mt-3 leading-relaxed"></p>
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <button type="button" id="pdQuoteBtn" class="flex-1 bg-[#0071e3] text-white text-xs font-semibold px-5 py-3 rounded-full hover:bg-[#0077ed] transition">Yêu cầu báo giá</button>
+            <a href="https://zalo.me/0962534567" target="_blank" rel="noopener" class="border border-black/15 text-[#1d1d1f] text-xs font-semibold px-5 py-3 rounded-full hover:bg-black/5 transition">Chat Zalo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMO MODAL -->
+  <div id="promoModal" class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pr-box">
+      <button type="button" id="pmClose" class="pr-x" aria-label="Đóng">&times;</button>
+      <img id="pmImg" class="pr-mimg" alt="">
+      <div class="p-6">
+        <h3 id="pmTitle" class="text-xl font-bold text-[#1d1d1f] pr-8"></h3>
+        <p id="pmDate" class="text-xs font-semibold text-[#0071e3] mt-1 mb-3"></p>
+        <div id="pmBody" class="text-sm text-[#4b5563] leading-relaxed whitespace-pre-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div id="contactModal" class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="cmHeading">
+    <div class="pr-box p-6" style="max-width:400px">
+      <button type="button" id="closeContactBtn" class="pr-x" aria-label="Đóng">&times;</button>
+      <h3 id="cmHeading" class="text-xl font-bold text-[#1d1d1f] mb-1">Liên hệ ENICE</h3>
+      <p class="text-xs text-[#6e6e73] mb-4">Chọn kênh liên hệ trực tiếp với đội ngũ tư vấn:</p>
+      <div class="space-y-2.5">
+        <a href="https://zalo.me/0813455213" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-xl border border-black/10 hover:border-[#0071e3] hover:bg-[#f0f7ff] transition">
+          <div><div class="text-sm font-bold text-[#1d1d1f]">Chat qua Zalo</div><div class="text-xs text-[#6e6e73]">Xưởng Bồn Tắm Việt</div></div>
+          <span class="text-xs font-semibold text-[#0071e3]">Mở Zalo ›</span>
+        </a>
+        <a href="https://www.facebook.com/xuong.bon.tam.viet" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-xl border border-black/10 hover:border-[#0071e3] hover:bg-[#f0f7ff] transition">
+          <div><div class="text-sm font-bold text-[#1d1d1f]">Fanpage Facebook</div><div class="text-xs text-[#6e6e73]">Xưởng Bồn Tắm Việt</div></div>
+          <span class="text-xs font-semibold text-[#0071e3]">Mở Facebook ›</span>
+        </a>
+        <a href="tel:0813455213" class="flex items-center justify-between p-3.5 rounded-xl border border-black/10 hover:border-[#0071e3] hover:bg-[#f0f7ff] transition">
+          <div><div class="text-sm font-bold text-[#1d1d1f]">Gọi Hotline</div><div class="text-xs text-[#6e6e73]">081 345 5213</div></div>
+          <span class="text-xs font-semibold text-[#0071e3]">Gọi ngay ›</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUOTE REQUEST MODAL -->
+  <div id="quoteModal" class="pr-modal" role="dialog" aria-modal="true" aria-labelledby="qmHeading">
+    <div class="pr-box p-6" style="max-width:440px">
+      <button type="button" id="closeQuoteBtn" class="pr-x" aria-label="Đóng">&times;</button>
+      <h3 id="qmHeading" class="text-xl font-bold text-[#1d1d1f] mb-1">Yêu cầu báo giá</h3>
+      <p class="text-xs text-[#6e6e73] mb-4">Để lại thông tin, ENICE sẽ liên hệ tư vấn &amp; gửi báo giá qua Zalo.</p>
+      <form id="quoteForm" class="space-y-3">
+        <div>
+          <label for="qfName" class="block text-xs font-semibold text-[#1d1d1f] mb-1">Họ và tên *</label>
+          <input id="qfName" name="name" type="text" required maxlength="100" placeholder="Nguyễn Văn A" class="w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]" />
+        </div>
+        <div>
+          <label for="qfPhone" class="block text-xs font-semibold text-[#1d1d1f] mb-1">Số điện thoại (Zalo) *</label>
+          <input id="qfPhone" name="phone" type="tel" required maxlength="30" placeholder="09xx xxx xxx" class="w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]" />
+        </div>
+        <div>
+          <label for="qfProducts" class="block text-xs font-semibold text-[#1d1d1f] mb-1">Sản phẩm muốn báo giá *</label>
+          <textarea id="qfProducts" name="products" rows="3" required maxlength="1000" placeholder="VD: Bồn tắm massage 1m7, Sen vòi..." class="w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]"></textarea>
+        </div>
+        <div id="qfMsg" class="text-xs min-h-[18px]"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelQuoteBtn" class="px-4 py-2 rounded-full border border-black/15 text-[#1d1d1f] text-xs font-medium hover:bg-black/5">Hủy</button>
+          <button type="submit" id="submitQuoteBtn" class="px-5 py-2 rounded-full bg-[#0071e3] text-white text-xs font-semibold hover:bg-[#0077ed]">Gửi yêu cầu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CATS = {
+        'Ngâm Thường': 'Bồn Tắm Ngâm',
+        'Massage': 'Bồn Tắm Massage',
+        'Nhập Khẩu': 'Bồn Nhập Khẩu',
+        'Phòng Xông Hơi': 'Phòng Xông Hơi',
+        'Bồn cầu': 'Bồn Cầu',
+        'Sen Vòi': 'Sen Vòi',
+        'Cây sen đặt sàn': 'Cây Sen Đặt Sàn',
+        'Tủ Nhựa': 'Tủ Nhựa PVC',
+        'lavabo': 'Lavabo',
+        'Bàn Đá': 'Bàn Đá',
+        'Gương': 'Gương LED',
+        'Vòi Lavabo': 'Vòi Lavabo',
+        'Vòi Chén': 'Vòi Chén',
+        'Bồn Rửa Bát': 'Bồn Rửa Bát',
+        'Phụ Kiện': 'Phụ Kiện'
+      };
+      const PASTELS = [
+        'linear-gradient(145deg,#fce7f3,#fbcfe8)',
+        'linear-gradient(145deg,#dbeafe,#bfdbfe)',
+        'linear-gradient(145deg,#ede9fe,#ddd6fe)',
+        'linear-gradient(145deg,#fef3c7,#fde68a)',
+        'linear-gradient(145deg,#ffedd5,#fed7aa)',
+        'linear-gradient(145deg,#dcfce7,#bbf7d0)'
+      ];
+      const vnd = n => n ? Number(n).toLocaleString('vi-VN') + '₫' : 'Liên hệ';
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+      const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+      const normBrand = b => { const n = norm(b).trim(); if (n === 'massage' || n === 'bon tam massage') return 'Massage'; if (n === 'lavabo') return 'lavabo'; return b || ''; };
+      const syncCatUI = () => {
+        document.getElementById('catSelect').value = currentCat;
+        document.querySelectorAll('#catStrip .cat-pill').forEach(x => x.classList.toggle('active', x.dataset.cat === currentCat));
+      };
+      let allProducts = Array.isArray(window.products) ? window.products.filter(p => !p.hidden) : [];
+      let filtered = [...allProducts];
+      let currentCat = '', currentSearch = '', currentSort = 'default', itemsPerPage = 24, currentPage = 1;
+
+      const pdModal = document.getElementById('productModal');
+      let pdImgs = [], pdIdx = 0;
+      function setPdImg(i) {
+        if (!pdImgs.length) return;
+        pdIdx = (i + pdImgs.length) % pdImgs.length;
+        document.getElementById('pdImg').src = pdImgs[pdIdx];
+        document.querySelectorAll('#pdThumbs button').forEach((b, k) => b.classList.toggle('ring-2', k === pdIdx));
+      }
+      document.getElementById('pdPrevImg').onclick = () => setPdImg(pdIdx - 1);
+      document.getElementById('pdNextImg').onclick = () => setPdImg(pdIdx + 1);
+      function openProduct(p) {
+        pdImgs = (p.images && p.images.length) ? p.images : [p.img1 || 'favicon.png'];
+        const thumbs = document.getElementById('pdThumbs');
+        thumbs.innerHTML = pdImgs.map((src, i) => `<button type="button" class="w-16 h-16 rounded-xl bg-[#f5f5f7] p-1 border border-black/10 shrink-0 overflow-hidden ring-[#0071e3]" onclick="window._setPdImg(${i})"><img src="${esc(src)}" alt="" class="w-full h-full object-contain"></button>`).join('');
+        window._setPdImg = setPdImg;
+        document.getElementById('pdPrevImg').style.display = pdImgs.length > 1 ? 'flex' : 'none';
+        document.getElementById('pdNextImg').style.display = pdImgs.length > 1 ? 'flex' : 'none';
+        setPdImg(0);
+        document.getElementById('pdBrand').textContent = 'Trang chủ / ' + (CATS[normBrand(p.brand)] || p.brand || 'ENICE');
+        document.getElementById('pdTitle').textContent = p.name || '';
+        document.getElementById('pdPrice').innerHTML = p.salePrice && p.salePrice < p.price
+          ? `${vnd(p.salePrice)} <s class="text-sm text-[#6e6e73] font-normal ml-1">${vnd(p.price)}</s>`
+          : vnd(p.price);
+        document.getElementById('pdSku').textContent = p.sku || ('ENICE-' + p.id);
+        document.getElementById('pdSizes').innerHTML = (p.size && p.size.length) ? p.size.map(esc).join('<br>') : 'Tiêu chuẩn';
+        document.getElementById('pdColorRow').style.display = p.color ? 'flex' : 'none';
+        document.getElementById('pdColor').textContent = p.color || '';
+        document.getElementById('pdDesc').textContent = p.desc || '';
+        document.getElementById('pdQuoteBtn').onclick = () => {
+          pdModal.classList.remove('open');
+          openQuote(p.name);
+        };
+        pdModal.classList.add('open');
+      }
+      document.getElementById('pdClose').onclick = () => pdModal.classList.remove('open');
+      pdModal.addEventListener('click', e => { if (e.target === pdModal) pdModal.classList.remove('open'); });
+
+      function buildCategories() {
+        const strip = document.getElementById('catStrip');
+        const sel = document.getElementById('catSelect');
+        const seen = new Map();
+        allProducts.forEach(p => { const b = normBrand(p.brand); if (b && !seen.has(b)) seen.set(b, p.img1 || 'favicon.png'); });
+        sel.innerHTML = '<option value="">Tất cả danh mục</option>' + [...seen.keys()].map(b => `<option value="${esc(b)}">${esc(CATS[b] || b)}</option>`).join('');
+        strip.innerHTML = `<button type="button" class="cat-pill ${currentCat === '' ? 'active' : ''}" data-cat=""><div class="w-14 h-10 rounded-lg bg-white flex items-center justify-center text-xs font-bold text-[#1d1d1f] border border-black/5">Tất cả</div><span class="text-[11px] font-medium text-[#1d1d1f] leading-tight">Tất cả</span></button>` +
+          [...seen.entries()].map(([b, img]) => `<button type="button" class="cat-pill ${currentCat === b ? 'active' : ''}" data-cat="${esc(b)}"><img src="${esc(img)}" alt="" loading="lazy"><span class="text-[11px] font-medium text-[#1d1d1f] leading-tight">${esc(CATS[b] || b)}</span></button>`).join('');
+        strip.querySelectorAll('.cat-pill').forEach(btn => {
+          btn.onclick = () => {
+            currentCat = btn.dataset.cat;
+            currentPage = 1;
+            syncCatUI();
+            applyFilters();
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          };
+        });
+      }
+
+      function buildFeatured() {
+        const shelf = document.getElementById('featuredShelf');
+        const tops = allProducts.filter(p => p.isTopseller);
+        const list = tops.length ? tops : allProducts.slice(0, 10);
+        shelf.innerHTML = '';
+        if (!list.length) return;
+        const track = document.createElement('div');
+        track.className = 'shelf-track';
+        track.style.setProperty('--spin-dur', Math.max(18, list.length * 4) + 's');
+        [...list, ...list].forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'shelf-card';
+          card.style.background = PASTELS[idx % PASTELS.length];
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-black/50">${esc(CATS[normBrand(p.brand)] || p.brand || 'ENICE')}</span>
+                ${p.isTopseller ? '<span class="bg-[#1d1d1f] text-white text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full">Best Seller</span>' : ''}
+              </div>
+              <div class="text-lg font-bold text-[#1d1d1f] leading-snug line-clamp-2">${esc(p.name)}</div>
+              <div class="text-xs font-medium text-[#1d1d1f]/80 mt-1">${p.salePrice && p.salePrice < p.price ? 'Từ ' + vnd(p.salePrice) : (p.price ? 'Từ ' + vnd(p.price) : 'Liên hệ báo giá')}</div>
+            </div>
+            <div class="mt-4 flex items-end justify-between gap-2">
+              <img src="${esc(p.img1 || 'favicon.png')}" alt="${esc(p.name)}" loading="lazy" class="w-44 h-44 object-contain mx-auto rounded-xl mix-blend-multiply">
+              <span class="w-8 h-8 rounded-full bg-white/90 text-[#1d1d1f] flex items-center justify-center font-bold text-sm shadow shrink-0">›</span>
+            </div>`;
+          card.onclick = () => openProduct(p);
+          track.appendChild(card);
+        });
+        shelf.appendChild(track);
+      }
+
+      function applyFilters() {
+        const q = norm(currentSearch.trim());
+        filtered = allProducts.filter(p => {
+          if (currentCat && normBrand(p.brand) !== currentCat) return false;
+          if (currentSort === 'sale' && !(p.salePrice && p.salePrice < p.price)) return false;
+          if (q && !norm(`${p.name || ''} ${p.sku || ''} ${p.brand || ''} ${CATS[p.brand] || ''}`).includes(q)) return false;
+          return true;
+        });
+        if (currentSort === 'price-asc') filtered.sort((a, b) => (a.salePrice || a.price || 0) - (b.salePrice || b.price || 0));
+        else if (currentSort === 'price-desc') filtered.sort((a, b) => (b.salePrice || b.price || 0) - (a.salePrice || a.price || 0));
+        renderProducts();
+      }
+
+      function renderProducts() {
+        const grid = document.getElementById('productList');
+        const pag = document.getElementById('pagination');
+        document.getElementById('resultCount').textContent = `(${filtered.length} sản phẩm)`;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+        if (currentPage > totalPages) currentPage = 1;
+        const slice = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+        grid.innerHTML = '';
+        if (!slice.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-sm text-[#6e6e73]">Không tìm thấy sản phẩm phù hợp.</div>';
+        } else {
+          slice.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'ap-card p-4 flex flex-col justify-between cursor-pointer';
+            const hasSale = p.salePrice && p.salePrice < p.price;
+            card.innerHTML = `
+              <div>
+                <div class="relative bg-[#f5f5f7] rounded-xl h-44 flex items-center justify-center p-3 overflow-hidden">
+                  ${hasSale ? `<span class="absolute top-2 left-2 bg-[#eb2f33] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">-${Math.round((1 - p.salePrice / p.price) * 100)}%</span>` : ''}
+                  ${p.isTopseller ? '<span class="absolute top-2 right-2 bg-[#eb2f33] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Best Seller</span>' : ''}
+                  <img src="${esc(p.img1 || 'favicon.png')}" alt="${esc(p.name)}" loading="lazy" class="max-h-full max-w-full object-contain">
+                </div>
+                <div class="text-[11px] font-medium text-[#6e6e73] mt-3">${esc(CATS[p.brand] || p.brand || 'ENICE')}</div>
+                <h3 class="text-sm font-semibold text-[#1d1d1f] mt-0.5 line-clamp-2 leading-snug">${esc(p.name)}</h3>
+              </div>
+              <div class="mt-3 pt-2 border-t border-black/5 flex items-center justify-between gap-2">
+                <div class="text-sm font-bold text-[#1d1d1f]">${hasSale ? `${vnd(p.salePrice)} <s class="text-[11px] text-[#6e6e73] font-normal">${vnd(p.price)}</s>` : vnd(p.price)}</div>
+                <span class="text-xs font-medium text-[#0071e3]">Xem ›</span>
+              </div>`;
+            card.onclick = () => openProduct(p);
+            grid.appendChild(card);
+          });
+        }
+        pag.innerHTML = '';
+        if (totalPages > 1) {
+          const mkBtn = (txt, dis, fn, act) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = txt;
+            b.disabled = dis;
+            b.className = `px-3 py-1.5 rounded-full text-xs font-semibold border transition ${act ? 'bg-[#1d1d1f] text-white border-[#1d1d1f]' : 'bg-white text-[#1d1d1f] border-black/10 hover:bg-black/5'} ${dis ? 'opacity-40 cursor-not-allowed' : ''}`;
+            b.onclick = fn;
+            return b;
+          };
+          pag.appendChild(mkBtn('‹', currentPage === 1, () => { currentPage--; renderProducts(); }));
+          for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) {
+            pag.appendChild(mkBtn(i, false, () => { currentPage = i; renderProducts(); }, i === currentPage));
+          }
+          pag.appendChild(mkBtn('›', currentPage === totalPages, () => { currentPage++; renderProducts(); }));
+        }
+        if (filtered.length > 0) {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-center gap-2 ml-2 text-xs text-[#6e6e73]';
+          wrap.innerHTML = '<span>Hiển thị:</span>';
+          const sel = document.createElement('select');
+          sel.className = 'bg-white border border-black/10 rounded-full px-3 py-1.5 text-xs font-medium text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#0071e3]';
+          [5, 10, 24, 50, 100].forEach(n => {
+            const o = document.createElement('option');
+            o.value = n; o.textContent = n + ' SP / trang';
+            if (n === itemsPerPage) o.selected = true;
+            sel.appendChild(o);
+          });
+          sel.addEventListener('change', () => {
+            itemsPerPage = Number(sel.value) || 24;
+            currentPage = 1;
+            renderProducts();
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          wrap.appendChild(sel);
+          pag.appendChild(wrap);
+        }
+      }
+
+      const searchEl = document.getElementById('searchInput');
+      searchEl.addEventListener('input', e => { currentSearch = e.target.value; currentPage = 1; applyFilters(); });
+      searchEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+      document.getElementById('catSelect').onchange = e => { currentCat = e.target.value; currentPage = 1; syncCatUI(); applyFilters(); };
+      document.getElementById('sortSelect').onchange = e => { currentSort = e.target.value; currentPage = 1; applyFilters(); };
+      document.getElementById('resetFilterBtn').onclick = () => {
+        currentCat = ''; currentSearch = ''; currentSort = 'default'; currentPage = 1;
+        searchEl.value = '';
+        syncCatUI();
+        document.getElementById('sortSelect').value = 'default';
+        applyFilters();
+      };
+
+      // Contact Modal
+      const cModal = document.getElementById('contactModal');
+      document.getElementById('contactNavLink').onclick = e => { e.preventDefault(); cModal.classList.add('open'); };
+      const cNavMob = document.getElementById('contactNavLinkMob');
+      if (cNavMob) cNavMob.onclick = e => { e.preventDefault(); cModal.classList.add('open'); };
+      const ftContact = document.getElementById('ftContactLink');
+      if (ftContact) ftContact.onclick = e => { e.preventDefault(); cModal.classList.add('open'); };
+      document.getElementById('closeContactBtn').onclick = () => cModal.classList.remove('open');
+      cModal.addEventListener('click', e => { if (e.target === cModal) cModal.classList.remove('open'); });
+
+      // Footer product & info links
+      document.querySelectorAll('[data-ft-cat]').forEach(a => {
+        a.onclick = e => {
+          e.preventDefault();
+          currentCat = a.dataset.ftCat;
+          currentSearch = '';
+          searchEl.value = '';
+          currentPage = 1;
+          syncCatUI();
+          applyFilters();
+          document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      });
+      document.querySelectorAll('[data-ft-search]').forEach(a => {
+        a.onclick = e => {
+          e.preventDefault();
+          currentCat = '';
+          currentSearch = a.dataset.ftSearch;
+          searchEl.value = currentSearch;
+          currentPage = 1;
+          syncCatUI();
+          applyFilters();
+          document.getElementById('catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      });
+      const FT_INFO = {
+        about: ['Về ENICE Store', 'ENICE chuyên cung cấp thiết bị phòng tắm, bồn tắm, sen vòi, lavabo cao cấp chính hãng với dịch vụ tư vấn và bảo hành tận nơi.'],
+        career: ['Tuyển dụng', 'Liên hệ bộ phận nhân sự qua Hotline/Zalo 0962 534 567 để biết các vị trí đang tuyển dụng tại ENICE.'],
+        stores: ['Hệ thống cửa hàng', 'Xưởng sản xuất tại TP.HCM, Việt Nam. Hỗ trợ giao hàng & lắp đặt toàn quốc.'],
+        warranty: ['Chính sách bảo hành', 'Sản phẩm sứ bảo hành men lên đến 10 năm. Bồn tắm Acrylic bảo hành thân vỏ 5 năm, hệ thống massage 1-2 năm. Sen vòi bảo hành 3-5 năm.'],
+        install: ['Hướng dẫn lắp đặt', 'ENICE có đội ngũ kỹ thuật viên hỗ trợ khảo sát và lắp đặt tận nhà. Vui lòng liên hệ Zalo 0962 534 567 để đặt lịch.'],
+        return: ['Chính sách đổi trả', 'Hỗ trợ đổi mới trong vòng 7 ngày nếu sản phẩm có lỗi từ nhà sản xuất (còn nguyên vẹn, đầy đủ bao bì).'],
+        tech: ['Hỗ trợ kỹ thuật', 'Gọi hoặc nhắn Zalo 0962 534 567 để được kỹ thuật viên ENICE hỗ trợ trực tiếp.'],
+        privacy: ['Chính sách bảo mật', 'Thông tin họ tên, số điện thoại Zalo của khách hàng chỉ được sử dụng để tư vấn báo giá và bảo hành sản phẩm.'],
+        terms: ['Điều khoản sử dụng', 'Khách hàng vui lòng kiểm tra kỹ thông số kích thước và báo giá trước khi xác nhận đơn hàng.'],
+        payment: ['Chính sách thanh toán', 'Hỗ trợ thanh toán chuyển khoản, tiền mặt khi nhận hàng, visa /Mastercard, MoMo và ZaloPay.'],
+        shipping: ['Giao hàng & vận chuyển', 'Miễn phí vận chuyển nội thành Hà Nội & TP.HCM cho đơn hàng từ 30.000.000đ. Hỗ trợ phí vận chuyển đi tỉnh.']
+      };
+      document.querySelectorAll('[data-info]').forEach(a => {
+        a.onclick = e => {
+          e.preventDefault();
+          const info = FT_INFO[a.dataset.info];
+          if (info) openPromo({ title: info[0], content: info[1] });
+        };
+      });
+
+      // Quote Modal
+      const qModal = document.getElementById('quoteModal'), qForm = document.getElementById('quoteForm'), qMsg = document.getElementById('qfMsg'), qBtn = document.getElementById('submitQuoteBtn');
+      function openQuote(prefill) {
+        if (prefill) document.getElementById('qfProducts').value = prefill;
+        qMsg.textContent = '';
+        qModal.classList.add('open');
+        document.getElementById('qfName').focus();
+      }
+      function closeQuote() { qModal.classList.remove('open'); }
+      ['openQuoteBtn', 'hdrQuoteBtn', 'heroQuoteBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = () => openQuote('');
+      });
+      document.getElementById('closeQuoteBtn').onclick = closeQuote;
+      document.getElementById('cancelQuoteBtn').onclick = closeQuote;
+      qModal.addEventListener('click', e => { if (e.target === qModal) closeQuote(); });
+      qForm.onsubmit = async e => {
+        e.preventDefault();
+        qBtn.disabled = true; qBtn.textContent = 'Đang gửi...'; qMsg.textContent = '';
+        try {
+          const r = await fetch('/api/quotes', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: document.getElementById('qfName').value.trim(),
+              phone: document.getElementById('qfPhone').value.trim(),
+              products: document.getElementById('qfProducts').value.trim()
+            })
+          });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.error || 'Không thể gửi yêu cầu.');
+          qMsg.className = 'text-xs min-h-[18px] text-green-600 font-semibold';
+          qMsg.textContent = 'Đã gửi yêu cầu thành công! ENICE sẽ liên hệ qua Zalo sớm nhất.';
+          qForm.reset();
+          setTimeout(closeQuote, 1500);
+        } catch (er) {
+          qMsg.className = 'text-xs min-h-[18px] text-red-600';
+          qMsg.textContent = er.message;
+        } finally {
+          qBtn.disabled = false; qBtn.textContent = 'Gửi yêu cầu';
+        }
+      };
+
+      // Promotions
+      const pSec = document.getElementById('promos'), pList = document.getElementById('promoList'), pModal = document.getElementById('promoModal');
+      let hasPromos = false;
+      function openPromo(p) {
+        document.getElementById('pmTitle').textContent = p.title;
+        document.getElementById('pmDate').textContent = p.endDate ? 'Áp dụng đến ' + p.endDate.split('-').reverse().join('/') : 'Chương trình đang diễn ra';
+        document.getElementById('pmBody').textContent = p.content || p.summary || '';
+        const im = document.getElementById('pmImg');
+        if (/^key\/[\w.-]+$/.test(p.img || '')) { im.src = p.img; im.style.display = 'block'; } else { im.style.display = 'none'; }
+        pModal.classList.add('open');
+      }
+      document.getElementById('pmClose').onclick = () => pModal.classList.remove('open');
+      pModal.addEventListener('click', e => { if (e.target === pModal) pModal.classList.remove('open'); });
+      document.getElementById('promoNavLink').onclick = e => {
+        e.preventDefault();
+        if (hasPromos) { pSec.hidden = false; pSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        else openPromo({ title: 'Thông báo ưu đãi', content: 'Hiện tại không có chương trình ưu đãi nào.' });
+      };
+      const pNavMob = document.getElementById('promoNavLinkMob');
+      if (pNavMob) pNavMob.onclick = document.getElementById('promoNavLink').onclick;
+
+      // Load live API data
+      fetch('/api/products', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(res => {
+        if (res && Array.isArray(res.data) && res.data.length) {
+          allProducts = res.data.filter(p => !p.hidden);
+          buildCategories(); buildFeatured(); applyFilters();
+        }
+      }).catch(() => {});
+      fetch('/api/promotions', { cache: 'no-store' }).then(r => r.ok ? r.json() : { data: [] }).then(res => {
+        const items = (res && res.data) || [];
+        if (!items.length) return;
+        const n = items.length;
+        hasPromos = true;
+        document.getElementById('prCountText').textContent = `${n} chương trình đang diễn ra.`;
+        pList.style.setProperty('--pr-mcols', n === 1 ? 1 : (n <= 4 ? 2 : (n <= 9 ? 3 : 4)));
+        pList.style.setProperty('--pr-cols', n);
+        pList.classList.toggle('pr-sm', n >= 4 && n <= 5);
+        pList.classList.toggle('pr-xs', n >= 6 && n <= 8);
+        pList.classList.toggle('pr-xxs', n >= 9);
+        pList.innerHTML = '';
+        items.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'pr-item';
+          card.style.background = PASTELS[(idx + 2) % PASTELS.length];
+          card.innerHTML = `
+            <div>
+              ${p.badge ? `<span class="inline-block bg-[#dc2626] text-white text-[10px] font-bold px-2 py-0.5 rounded-full mb-1.5">${esc(p.badge)}</span>` : ''}
+              <div class="text-sm font-bold text-[#1d1d1f] leading-snug line-clamp-2">${esc(p.title)}</div>
+              <div class="pr-sum text-xs text-[#1d1d1f]/75 mt-1 line-clamp-2">${esc(p.summary || '')}</div>
+            </div>
+            <div class="mt-3 flex items-end justify-between gap-2">
+              ${/^key\/[\w.-]+$/.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy" class="w-full h-24 object-cover rounded-lg">` : '<div class="text-[11px] font-bold text-[#9a1c1c]">ƯU ĐÃI ENICE</div>'}
+            </div>`;
+          card.onclick = () => openPromo(p);
+          pList.appendChild(card);
+        });
+        pSec.hidden = false;
+      }).catch(() => {});
+
+      try {
+        let vid = localStorage.getItem('enice_vid');
+        if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2, 10)); localStorage.setItem('enice_vid', vid); }
+        fetch('/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ vid }), keepalive: true }).catch(() => {});
+      } catch (_) {}
+
+      buildCategories(); buildFeatured(); applyFilters();
+
+      // High-FPS GPU-accelerated scroll reveal & header elevation
+      const hdr = document.querySelector('header');
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          if (hdr) hdr.style.boxShadow = window.scrollY > 12 ? '0 8px 24px rgba(15,23,42,.08)' : 'none';
+          ticking = false;
+        });
+      }, { passive: true });
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => {
+            if (en.isIntersecting) {
+              en.target.classList.add('in');
+              io.unobserve(en.target);
+            }
+          });
+        }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+        const watchCards = () => {
+          document.querySelectorAll('.ap-card:not(.reveal), .pr-item:not(.reveal)').forEach((el, i) => {
+            el.classList.add('reveal');
+            el.style.transitionDelay = Math.min(i % 8, 6) * 35 + 'ms';
+            io.observe(el);
+          });
+        };
+        watchCards();
+        new MutationObserver(watchCards).observe(document.getElementById('productList'), { childList: true });
+      }
+    })();
+  </script>
+</body>
+</html>
