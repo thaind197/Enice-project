@@ -1,0 +1,7 @@
+node_modules/
+.env
+trash.json
+promotions.json
+visits.json
+products.bak.js
+*.tmp
