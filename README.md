@@ -17,9 +17,6 @@ Cho mỗi thư mục (`web2` trước, `web1` sau):
 Khách xem: http://localhost:3001 — Quản trị: http://localhost:3002
 
 
-
-## Không đưa lên GitHub
-`.env`, `users.json`, `node_modules/`, `trash.json`, `promotions.json`, `visits.json`, `products.bak.js`, file `.bat` chứa mật khẩu.
 Nên để repo ở chế độ **Private**.
 
 
